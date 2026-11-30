@@ -15,12 +15,13 @@ alias v='$EDITOR'
 alias wifi='nmtui'
 alias lock='hyprlock'
 alias clock='tty-clock'
+alias pss='gopass'
 
 
 # ===============================================
 # Git
 # ===============================================
-alias gs="git status"
+alias gs="git status -s"
 alias ga="git add"
 alias gc="git commit -m"
 alias gp="git push"

@@ -8,6 +8,13 @@ return {
         },
     },
 
+    -- Auto-close and auto-rename HTML/JSX/Vue/Astro tags (VSCode-like)
+    {
+        "windwp/nvim-ts-autotag",
+        event = { "BufReadPre", "BufNewFile" },
+        opts = {},
+    },
+
     -- Git signs in gutter
     {
         "lewis6991/gitsigns.nvim",

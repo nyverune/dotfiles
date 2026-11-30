@@ -25,6 +25,18 @@ return {
                     "rust_analyzer",  -- Rust LSP
                     "marksman",       -- Markdown LSP
                     "lua_ls",         -- Lua LSP
+                    "bashls",         -- Bash / Shell LSP
+                    "clangd",         -- C / C++ LSP
+                    "jsonls",         -- JSON LSP
+                    "yamlls",         -- YAML LSP
+                    "taplo",          -- TOML LSP
+                    "ts_ls",          -- TypeScript / JavaScript / React LSP
+                    "volar",          -- Vue LSP
+                    "astro",          -- Astro LSP
+                    "tailwindcss",    -- Tailwind CSS LSP
+                    "html",           -- HTML LSP
+                    "cssls",          -- CSS LSP
+                    "emmet_ls",       -- Emmet LSP (snippets y autocompletado de etiquetas)
                 },
             })
 
@@ -51,12 +63,31 @@ return {
                 end,
             })
 
-            -- Modern Nvim 0.11+ server configuration using vim.lsp.config & vim.lsp.enable
-            local servers = { "pyright", "rust_analyzer", "marksman", "lua_ls" }
+            -- Setup language servers
+            local servers = {
+                "pyright",
+                "rust_analyzer",
+                "marksman",
+                "lua_ls",
+                "bashls",
+                "clangd",
+                "jsonls",
+                "yamlls",
+                "taplo",
+                "ts_ls",
+                "volar",
+                "astro",
+                "tailwindcss",
+                "html",
+                "cssls",
+                "emmet_ls",
+            }
+
             for _, server in ipairs(servers) do
                 local server_opts = {
                     capabilities = capabilities,
                 }
+
                 if server == "lua_ls" then
                     server_opts.settings = {
                         Lua = {
@@ -69,8 +100,23 @@ return {
                     server_opts.settings = {
                         ["rust-analyzer"] = {
                             checkOnSave = { command = "clippy" },
+                            cargo = {
+                                allFeatures = true,
+                            },
                         },
                     }
+                elseif server == "clangd" then
+                    server_opts.cmd = {
+                        "clangd",
+                        "--background-index",
+                        "--clang-tidy",
+                        "--header-insertion=iwyu",
+                        "--completion-style=detailed",
+                        "--function-arg-placeholders",
+                        "--fallback-style=llvm",
+                    }
+                elseif server == "bashls" then
+                    server_opts.filetypes = { "sh", "bash", "zsh" }
                 elseif server == "pyright" then
                     server_opts.settings = {
                         python = {
@@ -80,6 +126,30 @@ return {
                                 useLibraryCodeForTypes = true,
                             },
                         },
+                    }
+                elseif server == "emmet_ls" then
+                    server_opts.filetypes = {
+                        "html",
+                        "typescriptreact",
+                        "javascriptreact",
+                        "css",
+                        "sass",
+                        "scss",
+                        "less",
+                        "vue",
+                        "astro",
+                    }
+                elseif server == "tailwindcss" then
+                    server_opts.filetypes = {
+                        "html",
+                        "css",
+                        "scss",
+                        "javascript",
+                        "javascriptreact",
+                        "typescript",
+                        "typescriptreact",
+                        "vue",
+                        "astro",
                     }
                 end
 

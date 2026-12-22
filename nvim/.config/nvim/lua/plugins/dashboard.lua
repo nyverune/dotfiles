@@ -73,7 +73,7 @@ return {
             alpha.setup(dashboard.opts)
 
             vim.api.nvim_create_autocmd("User", {
-                pattern = "LazyVimStarted",
+                pattern = "VeryLazy",
                 callback = function()
                     dashboard.section.footer.val = footer()
                     pcall(vim.cmd.AlphaRedraw)

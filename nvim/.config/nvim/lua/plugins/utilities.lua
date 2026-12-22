@@ -34,12 +34,18 @@ return {
                     vim.keymap.set(mode, l, r, { buffer = bufnr, desc = "Git: " .. desc })
                 end
 
-                map("n", "]h", gs.next_hunk, "Next Hunk")
-                map("n", "[h", gs.prev_hunk, "Prev Hunk")
+                map("n", "]h", function()
+                    gs.nav_hunk("next")
+                end, "Next Hunk")
+                map("n", "[h", function()
+                    gs.nav_hunk("prev")
+                end, "Prev Hunk")
                 map("n", "<leader>hs", gs.stage_hunk, "Stage Hunk")
                 map("n", "<leader>hr", gs.reset_hunk, "Reset Hunk")
                 map("n", "<leader>hp", gs.preview_hunk, "Preview Hunk")
-                map("n", "<leader>hb", function() gs.blame_line({ full = true }) end, "Blame Line")
+                map("n", "<leader>hb", function()
+                    gs.blame_line({ full = true })
+                end, "Blame Line")
             end,
         },
     },
@@ -50,6 +56,14 @@ return {
         event = "VeryLazy",
         opts = {
             preset = "modern",
+            spec = {
+                { "<leader>b", group = "Buffers" },
+                { "<leader>c", group = "Code" },
+                { "<leader>f", group = "Find" },
+                { "<leader>h", group = "Git Hunks" },
+                { "<leader>m", group = "Markdown" },
+                { "<leader>r", group = "Rename" },
+            },
         },
     },
 

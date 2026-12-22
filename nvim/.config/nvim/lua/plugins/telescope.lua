@@ -12,12 +12,14 @@ return {
             { "<leader>fb", "<cmd>Telescope buffers<cr>", desc = "Find Buffers" },
             { "<leader>fh", "<cmd>Telescope help_tags<cr>", desc = "Help Tags" },
             { "<leader>fr", "<cmd>Telescope oldfiles<cr>", desc = "Recent Files" },
+            { "<leader>fd", "<cmd>Telescope diagnostics<cr>", desc = "Find Diagnostics" },
         },
         opts = {
             defaults = {
                 prompt_prefix = "  ",
                 selection_caret = "❯ ",
                 path_display = { "truncate" },
+                file_ignore_patterns = { "^.git/", "node_modules/", "target/" },
                 sorting_strategy = "ascending",
                 layout_config = {
                     horizontal = {

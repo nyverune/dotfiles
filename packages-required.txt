@@ -26,6 +26,8 @@ fastfetch:fastfetch                 # Fast and modern system information visuali
 
 # Editor & Application Menus
 neovim:nvim                         # Extensible terminal text editor ($EDITOR)
+tree-sitter-cli:tree-sitter         # Tree-sitter CLI required by nvim-treesitter (main branch)
+ripgrep:rg                          # Fast recursive grep backend for Telescope live_grep
 rofi-wayland:rofi                   # Application launcher and interactive menus
 
 # Notifications & Audio

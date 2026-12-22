@@ -58,44 +58,10 @@ return {
         event = "VeryLazy",
         opts = function()
             local theme = require("config.theme")
-            local c = theme.get_wal_colors()
-
-            local custom_theme = {
-                normal = {
-                    a = { fg = c.bg, bg = c.c5, gui = "bold" },
-                    b = { fg = c.fg, bg = c.c0 },
-                    c = { fg = c.fg, bg = c.bg },
-                },
-                insert = {
-                    a = { fg = c.bg, bg = c.c2, gui = "bold" },
-                    b = { fg = c.fg, bg = c.c0 },
-                    c = { fg = c.fg, bg = c.bg },
-                },
-                visual = {
-                    a = { fg = c.bg, bg = c.c3, gui = "bold" },
-                    b = { fg = c.fg, bg = c.c0 },
-                    c = { fg = c.fg, bg = c.bg },
-                },
-                replace = {
-                    a = { fg = c.bg, bg = c.c1, gui = "bold" },
-                    b = { fg = c.fg, bg = c.c0 },
-                    c = { fg = c.fg, bg = c.bg },
-                },
-                command = {
-                    a = { fg = c.bg, bg = c.c4, gui = "bold" },
-                    b = { fg = c.fg, bg = c.c0 },
-                    c = { fg = c.fg, bg = c.bg },
-                },
-                inactive = {
-                    a = { fg = c.c8, bg = c.c0 },
-                    b = { fg = c.c8, bg = c.c0 },
-                    c = { fg = c.c8, bg = c.bg },
-                },
-            }
 
             return {
                 options = {
-                    theme = custom_theme,
+                    theme = theme.get_lualine_theme(),
                     component_separators = { left = "│", right = "│" },
                     section_separators = { left = "", right = "" },
                     globalstatus = true,

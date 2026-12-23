@@ -8,11 +8,15 @@ return {
         },
     },
 
-    -- Auto-close and auto-rename HTML/JSX/Vue/Astro tags (VSCode-like)
+    -- Auto-close and auto-rename HTML/JSX/Vue/Astro/Angular tags (VSCode-like)
     {
         "windwp/nvim-ts-autotag",
         event = { "BufReadPre", "BufNewFile" },
-        opts = {},
+        opts = {
+            aliases = {
+                ["htmlangular"] = "html",
+            },
+        },
     },
 
     -- Git signs in gutter

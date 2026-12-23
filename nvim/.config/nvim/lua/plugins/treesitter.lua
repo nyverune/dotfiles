@@ -42,6 +42,7 @@ return {
                 "vue",
                 "astro",
                 "svelte",
+                "angular",
                 "graphql",
             }
 
@@ -69,6 +70,7 @@ return {
             end
 
             vim.treesitter.language.register("bash", "zsh")
+            vim.treesitter.language.register("angular", "htmlangular")
 
             vim.api.nvim_create_autocmd("FileType", {
                 group = vim.api.nvim_create_augroup("NyveruneTreesitter", { clear = true }),

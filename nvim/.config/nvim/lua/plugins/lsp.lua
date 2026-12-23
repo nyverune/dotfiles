@@ -129,56 +129,152 @@ return {
                 })
             end
 
-            vim.lsp.config("emmet_ls", {
+            vim.lsp.config("html", {
+                filetypes = { "html", "templ", "htmlangular" },
+            })
+
+            vim.lsp.config("emmet_language_server", {
                 filetypes = {
                     "html",
-                    "typescriptreact",
-                    "javascriptreact",
+                    "htmlangular",
                     "css",
                     "sass",
                     "scss",
                     "less",
+                    "javascriptreact",
+                    "typescriptreact",
                     "vue",
                     "astro",
+                    "svelte",
+                },
+                workspace_required = false,
+                init_options = {
+                    includeLanguages = {
+                        htmlangular = "html",
+                    },
+                    showAbbreviationSuggestions = true,
+                    showExpandedAbbreviation = "always",
+                    showSuggestionsAsSnippets = true,
                 },
             })
 
             vim.lsp.config("tailwindcss", {
                 filetypes = {
                     "html",
+                    "htmlangular",
                     "css",
+                    "sass",
                     "scss",
+                    "less",
                     "javascript",
                     "javascriptreact",
                     "typescript",
                     "typescriptreact",
                     "vue",
                     "astro",
+                    "svelte",
                 },
+                init_options = {
+                    userLanguages = {
+                        htmlangular = "html",
+                    },
+                },
+                settings = {
+                    tailwindCSS = {
+                        validate = true,
+                        classAttributes = {
+                            "class",
+                            "className",
+                            "class:list",
+                            "classList",
+                            "ngClass",
+                        },
+                        includeLanguages = {
+                            htmlangular = "html",
+                        },
+                    },
+                },
+                root_dir = function(bufnr, on_dir)
+                    local fname = vim.api.nvim_buf_get_name(bufnr)
+                    if fname == "" then
+                        return
+                    end
+
+                    local tw_config = vim.fs.root(fname, {
+                        "tailwind.config.js",
+                        "tailwind.config.cjs",
+                        "tailwind.config.mjs",
+                        "tailwind.config.ts",
+                    })
+                    if tw_config then
+                        on_dir(tw_config)
+                        return
+                    end
+
+                    local dir = vim.fs.dirname(fname)
+                    local postcss_files = vim.fs.find({
+                        ".postcssrc.json",
+                        ".postcssrc",
+                        ".postcssrc.js",
+                        ".postcssrc.cjs",
+                        ".postcssrc.mjs",
+                        "postcss.config.js",
+                        "postcss.config.cjs",
+                        "postcss.config.mjs",
+                        "postcss.config.ts",
+                    }, { path = dir, upward = true, limit = math.huge })
+                    for _, file in ipairs(postcss_files) do
+                        local f = io.open(file, "r")
+                        if f then
+                            local content = f:read("*a")
+                            f:close()
+                            if content:find("tailwind", 1, true) then
+                                on_dir(vim.fs.dirname(file))
+                                return
+                            end
+                        end
+                    end
+
+                    local pkg_files = vim.fs.find("package.json", { path = dir, upward = true, limit = math.huge })
+                    for _, file in ipairs(pkg_files) do
+                        local f = io.open(file, "r")
+                        if f then
+                            local content = f:read("*a")
+                            f:close()
+                            if content:find("tailwindcss", 1, true) then
+                                on_dir(vim.fs.dirname(file))
+                                return
+                            end
+                        end
+                    end
+                end,
             })
 
             local servers = {
-                "pyright",        -- Python LSP
-                "rust_analyzer",  -- Rust LSP
-                "marksman",       -- Markdown LSP
-                "lua_ls",         -- Lua LSP
-                "bashls",         -- Bash / Shell LSP
-                "clangd",         -- C / C++ LSP
-                "jsonls",         -- JSON LSP
-                "yamlls",         -- YAML LSP
-                "taplo",          -- TOML LSP
-                "ts_ls",          -- TypeScript / JavaScript / React LSP
-                "vue_ls",         -- Vue LSP (replaces legacy volar)
-                "astro",          -- Astro LSP
-                "tailwindcss",    -- Tailwind CSS LSP
-                "html",           -- HTML LSP
-                "cssls",          -- CSS LSP
-                "emmet_ls",       -- Emmet LSP
+                "pyright",                -- Python LSP
+                "rust_analyzer",          -- Rust LSP
+                "marksman",               -- Markdown LSP
+                "lua_ls",                 -- Lua LSP
+                "bashls",                 -- Bash / Shell LSP
+                "clangd",                 -- C / C++ LSP
+                "jsonls",                 -- JSON LSP
+                "yamlls",                 -- YAML LSP
+                "taplo",                  -- TOML LSP
+                "ts_ls",                  -- TypeScript / JavaScript / React LSP
+                "angularls",              -- Angular LSP
+                "vue_ls",                 -- Vue LSP (replaces legacy volar)
+                "astro",                  -- Astro LSP
+                "tailwindcss",            -- Tailwind CSS LSP
+                "html",                   -- HTML LSP
+                "cssls",                  -- CSS LSP
+                "emmet_language_server",  -- Emmet LSP (VSCode engine)
             }
 
             require("mason-lspconfig").setup({
                 ensure_installed = servers,
-                automatic_enable = true,
+                automatic_enable = {
+                    exclude = { "emmet_ls" },
+                },
             })
 
             -- Modern Neovim 0.12+ diagnostic configuration (replaces removed sign_define)

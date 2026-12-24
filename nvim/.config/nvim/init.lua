@@ -10,5 +10,6 @@ vim.env.PATH = home .. "/.local/bin:" .. home .. "/.local/share/node/bin:" .. ho
 
 require("config.options")
 require("config.keymaps")
+require("config.autocmds")
 require("config.theme")
 require("config.lazy")

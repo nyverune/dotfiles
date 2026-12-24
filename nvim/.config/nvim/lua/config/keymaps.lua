@@ -27,6 +27,11 @@ map("n", "<leader>bo", "<cmd>BufferLineCloseOthers<cr>", { desc = "Close other b
 map("n", "<leader>e", "<cmd>NvimTreeToggle<cr>", { desc = "Toggle File Explorer" })
 map("n", "<leader>o", "<cmd>NvimTreeFocus<cr>", { desc = "Focus File Explorer" })
 
+-- Floating Terminal
+local terminal = require("config.terminal")
+map("n", "<leader>t", terminal.toggle, { desc = "Toggle Floating Terminal" })
+map({ "n", "t" }, "<A-t>", terminal.toggle, { desc = "Toggle Floating Terminal" })
+
 -- Line movement in visual mode
 map("v", "J", ":m '>+1<cr>gv=gv", { desc = "Move lines down" })
 map("v", "K", ":m '<-2<cr>gv=gv", { desc = "Move lines up" })

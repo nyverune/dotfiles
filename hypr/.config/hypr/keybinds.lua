@@ -60,8 +60,25 @@ end
 hl.bind(mainMod .. " + S",
     hl.dsp.workspace.toggle_special("magic"))
 
-hl.bind(mainMod .. " + SHIFT + S",
-    hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + SHIFT + S", function()
+    local win = hl.get_active_window()
+    if not win then return end
+
+    if win.workspace and win.workspace.special then
+        local special_name = win.workspace.name:gsub("^special:", "")
+        local mon = win.monitor or hl.get_active_monitor()
+        local active_ws = (mon and mon.active_workspace) or hl.get_active_workspace()
+        local target = (active_ws and not active_ws.special and active_ws.id) or "e+0"
+        hl.dispatch(hl.dsp.window.move({ workspace = target }))
+
+        local active_special = hl.get_active_special_workspace()
+        if active_special and active_special.name == ("special:" .. special_name) then
+            hl.dispatch(hl.dsp.workspace.toggle_special(special_name))
+        end
+    else
+        hl.dispatch(hl.dsp.window.move({ workspace = "special:magic", follow = false }))
+    end
+end)
 
 -- Workspace scrolling
 hl.bind(mainMod .. " + mouse_down",

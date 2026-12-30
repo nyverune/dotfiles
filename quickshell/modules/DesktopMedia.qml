@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
+import Quickshell.Services.Mpris
 import ".."
 
 PanelWindow {
@@ -25,64 +26,88 @@ PanelWindow {
     exclusiveZone: 0
     WlrLayershell.layer: WlrLayer.Bottom
 
-    property string playerStatus: "Stopped"
-    property string trackTitle: ""
-    property string trackArtist: ""
+    readonly property var _playerMemory: ({ preferredDbusName: "" })
     property int volumeLevel: 50
-    property bool isPlaying: playerStatus === "Playing"
 
-    Process {
-        id: mediaQueryProc
-        command: [
-            "sh", "-c",
-            "STATUS=$(playerctl status 2>/dev/null || echo 'Stopped'); " +
-            "TITLE=$(playerctl metadata --format '{{title}}' 2>/dev/null || echo ''); " +
-            "ARTIST=$(playerctl metadata --format '{{artist}}' 2>/dev/null || echo ''); " +
-            "VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{print int($2 * 100)}'); " +
-            "echo \"$STATUS\"; " +
-            "echo '---'; " +
-            "echo \"$TITLE\"; " +
-            "echo '---'; " +
-            "echo \"$ARTIST\"; " +
-            "echo '---'; " +
-            "echo \"$VOL\""
-        ]
-        running: true
-        stdout: StdioCollector {
-            id: mediaOut
-            onTextChanged: root.parseMedia(text)
+    // Pick the active MPRIS player consistently for status, metadata, and controls:
+    // 1) Any Playing player (preferring last playing player)
+    // 2) Last playing player if still paused or holding metadata
+    // 3) Any Paused player with metadata
+    // 4) Any player with metadata
+    // 5) First available player
+    readonly property var activePlayer: {
+        const players = Mpris.players.values
+        if (!players || players.length === 0) return null
+
+        const preferred = root._playerMemory.preferredDbusName
+
+        let playingFallback = null
+        for (let i = 0; i < players.length; i++) {
+            const p = players[i]
+            if (p && p.playbackState === MprisPlaybackState.Playing) {
+                if (p.dbusName === preferred) return p
+                if (!playingFallback) playingFallback = p
+            }
         }
-        onExited: root.parseMedia(mediaOut.text)
+        if (playingFallback) {
+            root._playerMemory.preferredDbusName = playingFallback.dbusName
+            return playingFallback
+        }
+
+        if (preferred.length > 0) {
+            for (let i = 0; i < players.length; i++) {
+                const p = players[i]
+                if (p && p.dbusName === preferred &&
+                    (p.playbackState === MprisPlaybackState.Paused || (p.trackTitle && p.trackTitle.length > 0))) {
+                    return p
+                }
+            }
+        }
+
+        for (let i = 0; i < players.length; i++) {
+            const p = players[i]
+            if (p && p.playbackState === MprisPlaybackState.Paused && p.trackTitle && p.trackTitle.length > 0) {
+                return p
+            }
+        }
+
+        for (let i = 0; i < players.length; i++) {
+            const p = players[i]
+            if (p && p.trackTitle && p.trackTitle.length > 0) {
+                return p
+            }
+        }
+
+        return players[0]
     }
 
-    Timer {
-        id: pollTimer
-        interval: 1500
+    readonly property bool isPlaying: activePlayer ? activePlayer.isPlaying : false
+    readonly property string trackTitle: activePlayer && activePlayer.trackTitle ? activePlayer.trackTitle : ""
+    readonly property string trackArtist: activePlayer && activePlayer.trackArtist ? activePlayer.trackArtist : ""
+
+    Process {
+        id: volQueryProc
+        command: ["sh", "-c", "wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{print int($2 * 100)}'"]
         running: true
-        repeat: true
-        onTriggered: {
-            if (!mediaQueryProc.running) {
-                mediaQueryProc.running = true
+        stdout: StdioCollector {
+            onTextChanged: {
+                let v = parseInt(text.trim())
+                if (!isNaN(v) && v >= 0) root.volumeLevel = v
             }
         }
     }
 
-    function parseMedia(raw) {
-        if (!raw || raw.length === 0) return
-        let parts = raw.split("---")
-        if (parts.length >= 4) {
-            root.playerStatus = parts[0].trim()
-            root.trackTitle = parts[1].trim()
-            root.trackArtist = parts[2].trim()
-            let v = parseInt(parts[3].trim())
-            if (!isNaN(v) && v >= 0) root.volumeLevel = v
+    Timer {
+        id: volPollTimer
+        interval: 2000
+        running: root.trackArtist.length === 0
+        repeat: true
+        onTriggered: {
+            if (!volQueryProc.running) {
+                volQueryProc.running = true
+            }
         }
     }
-
-    // Media Control Processes
-    Process { id: playPauseProc; command: ["playerctl", "play-pause"] }
-    Process { id: prevTrackProc; command: ["playerctl", "previous"] }
-    Process { id: nextTrackProc; command: ["playerctl", "next"] }
 
     Rectangle {
         id: card
@@ -156,8 +181,9 @@ PanelWindow {
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
                         onClicked: {
-                            prevTrackProc.running = true
-                            mediaQueryProc.running = true
+                            if (root.activePlayer) {
+                                root.activePlayer.previous()
+                            }
                         }
                     }
                 }
@@ -186,8 +212,9 @@ PanelWindow {
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
                         onClicked: {
-                            playPauseProc.running = true
-                            mediaQueryProc.running = true
+                            if (root.activePlayer) {
+                                root.activePlayer.togglePlaying()
+                            }
                         }
                     }
                 }
@@ -215,8 +242,9 @@ PanelWindow {
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
                         onClicked: {
-                            nextTrackProc.running = true
-                            mediaQueryProc.running = true
+                            if (root.activePlayer) {
+                                root.activePlayer.next()
+                            }
                         }
                     }
                 }

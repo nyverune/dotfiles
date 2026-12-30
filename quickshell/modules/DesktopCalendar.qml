@@ -30,6 +30,9 @@ PanelWindow {
     property int selectedDay: 1
     property int selectedMonth: 10
     property int selectedYear: 2026
+    property int todayYear: 0
+    property int todayMonth: 0
+    property int todayDay: 0
 
     property var calendarDays: []
 
@@ -39,22 +42,55 @@ PanelWindow {
     ]
     readonly property var dayNamesShort: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
-    Component.onCompleted: {
+    Component.onCompleted: syncDate(true)
+
+    // Keep "today" synchronized across midnight and suspend/resume
+    Timer {
+        id: dateSyncTimer
+        interval: 30000
+        running: true
+        repeat: true
+        onTriggered: root.syncDate(false)
+    }
+
+    function syncDate(forceJump) {
         let now = new Date()
-        displayedYear = now.getFullYear()
-        displayedMonth = now.getMonth()
-        selectedDay = now.getDate()
-        selectedMonth = displayedMonth
-        selectedYear = displayedYear
+        let y = now.getFullYear()
+        let m = now.getMonth()
+        let d = now.getDate()
+
+        if (!forceJump && y === todayYear && m === todayMonth && d === todayDay) {
+            return
+        }
+
+        let wasFollowingToday = forceJump || (
+            selectedYear === todayYear &&
+            selectedMonth === todayMonth &&
+            selectedDay === todayDay
+        )
+        let wasViewingTodayMonth = forceJump || (
+            displayedYear === todayYear &&
+            displayedMonth === todayMonth
+        )
+
+        todayYear = y
+        todayMonth = m
+        todayDay = d
+
+        if (wasViewingTodayMonth) {
+            displayedYear = y
+            displayedMonth = m
+        }
+        if (wasFollowingToday) {
+            selectedYear = y
+            selectedMonth = m
+            selectedDay = d
+        }
+
         rebuildCalendar()
     }
 
     function rebuildCalendar() {
-        let now = new Date()
-        let todayYear = now.getFullYear()
-        let todayMonth = now.getMonth()
-        let todayDay = now.getDate()
-
         // 1st of displayed month
         let firstDate = new Date(displayedYear, displayedMonth, 1)
         // JS getDay(): 0=Sun, 1=Mon, ..., 6=Sat
@@ -125,13 +161,7 @@ PanelWindow {
     }
 
     function jumpToday() {
-        let now = new Date()
-        displayedYear = now.getFullYear()
-        displayedMonth = now.getMonth()
-        selectedDay = now.getDate()
-        selectedMonth = displayedMonth
-        selectedYear = displayedYear
-        rebuildCalendar()
+        syncDate(true)
     }
 
     Rectangle {
@@ -387,7 +417,7 @@ PanelWindow {
                 }
 
                 Text {
-                    text: root.selectedDay === (new Date()).getDate() && root.selectedMonth === (new Date()).getMonth() ? "● Selected: Today" : "● Selected"
+                    text: (root.selectedDay === root.todayDay && root.selectedMonth === root.todayMonth && root.selectedYear === root.todayYear) ? "● Selected: Today" : "● Selected"
                     font.family: Theme.fontFamily
                     font.pixelSize: 9
                     color: Theme.accent

@@ -452,11 +452,11 @@ deploy_dotfiles_stow() {
     fi
 
     # Stow candidate modules present in the repository
+    # Note: Neovim is maintained in its standalone repository (nyverune/nyvim)
     local candidate_modules=(
         "hypr"
         "kitty"
         "mako"
-        "nvim"
         "rofi"
         "fastfetch"
         "cava"
@@ -528,6 +528,71 @@ deploy_dotfiles_stow() {
     log_success "All dotfile symlinks configured successfully!"
 }
 
+# 4b. Deploy Nyvim (Standalone Neovim Distribution: github.com/nyverune/nyvim)
+deploy_nyvim() {
+    log_step "4b. Deploying Nyvim (Standalone Neovim Distribution)"
+
+    local nyvim_repo="https://github.com/nyverune/nyvim.git"
+    local nyvim_local="${HOME}/nyverune/nyvim"
+    local nvim_target="${HOME}/.config/nvim"
+
+    if ! confirm "Do you want to install/link Nyvim (nyverune/nyvim) to ~/.config/nvim?" true; then
+        log_info "Skipped Nyvim deployment."
+        return 0
+    fi
+
+    mkdir -p "${HOME}/.config"
+
+    # Remove stale/broken symlink (e.g. from older dotfiles/nvim Stow layout)
+    if [ -L "$nvim_target" ] && [ ! -e "$nvim_target" ]; then
+        rm -f "$nvim_target"
+        log_info "Removed stale ~/.config/nvim symlink."
+    fi
+
+    # Already symlinked to local nyvim repo
+    if [ -L "$nvim_target" ]; then
+        local current_link
+        current_link="$(readlink -f "$nvim_target" 2>/dev/null || true)"
+        if [ -n "$current_link" ] && [ "$current_link" = "$(readlink -f "$nyvim_local" 2>/dev/null || echo "$nyvim_local")" ]; then
+            log_success "Nyvim is already linked at ~/.config/nvim -> ${nyvim_local}"
+            return 0
+        fi
+    fi
+
+    # Already a git clone of nyvim directly in ~/.config/nvim
+    if [ -d "${nvim_target}/.git" ] && git -C "$nvim_target" remote get-url origin 2>/dev/null | grep -qi "nyvim"; then
+        log_info "Updating existing Nyvim clone in ~/.config/nvim..."
+        if git -C "$nvim_target" pull --ff-only; then
+            log_success "Nyvim updated successfully."
+        else
+            log_warn "Could not fast-forward ~/.config/nvim (local changes present); left untouched."
+        fi
+        return 0
+    fi
+
+    # Back up any non-Nyvim existing ~/.config/nvim
+    if [ -e "$nvim_target" ] || [ -L "$nvim_target" ]; then
+        mkdir -p "$BACKUP_DIR"
+        mv "$nvim_target" "${BACKUP_DIR}/nvim"
+        log_warn "Backed up previous ~/.config/nvim to ${BACKUP_DIR}/nvim"
+    fi
+
+    # Prefer symlinking local ~/nyverune/nyvim checkout when present
+    if [ -d "$nyvim_local" ]; then
+        ln -s "$nyvim_local" "$nvim_target"
+        log_success "Linked local Nyvim checkout: ~/.config/nvim -> ${nyvim_local}"
+    elif command -v git &>/dev/null; then
+        log_info "Cloning ${nyvim_repo} into ~/.config/nvim..."
+        if git clone "$nyvim_repo" "$nvim_target"; then
+            log_success "Nyvim cloned into ~/.config/nvim."
+        else
+            log_error "Failed to clone ${nyvim_repo}."
+        fi
+    else
+        log_error "git is required to clone ${nyvim_repo}."
+    fi
+}
+
 # 5. Post-installation actions and verifications
 post_install_actions() {
     log_step "5. Final System Verifications"
@@ -564,6 +629,7 @@ main() {
     if [ "$FLAG_STOW_ONLY" = true ]; then
         verify_stow
         deploy_dotfiles_stow
+        deploy_nyvim
         post_install_actions
         echo -e "\n${C_SUCCESS}${C_BOLD}✓ Dotfiles deployment completed successfully!${C_RESET}\n"
         exit 0
@@ -584,9 +650,10 @@ main() {
         exit 0
     fi
 
-    # Step 4: Stow deployment
+    # Step 4: Stow deployment & Nyvim
     if [ "$FLAG_NO_STOW" = false ]; then
         deploy_dotfiles_stow
+        deploy_nyvim
     fi
 
     # Step 5: Post installation adjustments

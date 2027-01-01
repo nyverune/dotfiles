@@ -1,46 +1,44 @@
-<div align="center">
+<h1 align="center">Nyverune Dotfiles</h1>
 
-# 🌌 Nyverune Dotfiles
+<p align="center">
+  <strong>Minimalist, dynamic Wayland desktop environment powered by Arch Linux, Hyprland, Quickshell, and Pywal</strong>
+</p>
 
-**A minimalist, dynamic, and aesthetic Wayland desktop environment powered by Hyprland, Quickshell, and Arch Linux.**
-
-[![Arch Linux](https://img.shields.io/badge/OS-Arch%20Linux-1793D1?style=for-the-badge&logo=arch-linux&logoColor=white)](https://archlinux.org/)
-[![Hyprland](https://img.shields.io/badge/Compositor-Hyprland-00B0FF?style=for-the-badge&logo=hyprland&logoColor=white)](https://hypr.land)
-[![Shell](https://img.shields.io/badge/Shell-Zsh-F1502F?style=for-the-badge&logo=zsh&logoColor=white)](https://www.zsh.org/)
-[![GNU Stow](https://img.shields.io/badge/Manager-GNU%20Stow-4EAA25?style=for-the-badge&logo=gnu&logoColor=white)](https://www.gnu.org/software/stow/)
-[![Pywal](https://img.shields.io/badge/Theming-Pywal-A855F7?style=for-the-badge)](https://github.com/dylanaraps/pywal)
-
----
-
-</div>
-
-## 📑 Table of Contents
-
-- [Key Features](#-key-features)
-- [System Components](#-system-components)
-- [Repository Structure](#-repository-structure)
-- [Installation & Automated Setup](#-installation--automated-setup)
-  - [1. Clone the repository](#1-clone-the-repository)
-  - [2. Run the installer](#2-run-the-installer)
-  - [CLI Flags & Options](#cli-flags--options)
-- [Package Lists](#-package-lists)
-- [Keybindings](#-keybindings)
-- [Nyverune Theme Engine](#-nyverune-theme-engine)
-- [Custom Utilities & Scripts](#-custom-utilities--scripts)
+<p align="center">
+  <a href="https://archlinux.org/"><img src="https://img.shields.io/badge/OS-Arch%20Linux-72B7FF?style=for-the-badge&logo=arch-linux&logoColor=100D16&labelColor=181224" alt="Arch Linux" height="28" /></a>
+  <a href="https://hypr.land"><img src="https://img.shields.io/badge/Compositor-Hyprland-C084FC?style=for-the-badge&logo=hyprland&logoColor=100D16&labelColor=181224" alt="Hyprland" height="28" /></a>
+  <a href="https://www.gnu.org/software/stow/"><img src="https://img.shields.io/badge/Manager-GNU%20Stow-75D6A3?style=for-the-badge&logo=gnu&logoColor=100D16&labelColor=181224" alt="GNU Stow" height="28" /></a>
+  <a href="https://github.com/nyverune/brand"><img src="https://raw.githubusercontent.com/nyverune/brand/main/assets/badges/styled-with-nyverune.svg" alt="Styled with Nyverune" height="28" /></a>
+  <a href="https://github.com/nyverune/brand"><img src="https://raw.githubusercontent.com/nyverune/brand/main/assets/badges/ecosystem-nyverune.svg" alt="Ecosystem: Nyverune" height="28" /></a>
+</p>
 
 ---
 
-## ✨ Key Features
+## Table of Contents
 
-- **Declarative Symlink Farm via GNU Stow**: All configurations are neatly modularized and ready to deploy seamlessly into `$HOME`.
-- **Automated Installer & Verification Script (`setup.sh`)**: Dynamically verifies core tools, dependencies, and optional extras before deploying symlinks.
-- **Dynamic Theming Engine**: Integrated with `pywal` via `nyverune-theme` to synchronize colors across Kitty, Neovim, Rofi, Mako, Quickshell, Zen Browser, and Spicetify.
-- **Native Wayland Status Bar & Widgets**: Built with QML via Quickshell (visual OSD for volume/brightness/mic, interactive power menu, resource monitors, visualizer, and calendar).
-- **Keyboard-Driven Workflow**: Ergonomic shortcuts for window management, workspace navigation, Wi-Fi/Bluetooth menus, and screenshot capture.
+- [Highlights](#highlights)
+- [System Components](#system-components)
+- [Repository Structure](#repository-structure)
+- [Installation & Automated Setup](#installation--automated-setup)
+- [Package Lists](#package-lists)
+- [Keybindings](#keybindings)
+- [Nyverune Theme Engine](#nyverune-theme-engine)
+- [Custom Utilities & Scripts](#custom-utilities--scripts)
+- [Nyverune Ecosystem](#nyverune-ecosystem)
 
 ---
 
-## 🛠 System Components
+## Highlights
+
+- **Declarative Symlink Farm via GNU Stow:** Every desktop module is isolated cleanly and deployed into `$HOME` with conflict backups.
+- **Automated Installer & Verifier (`setup.sh`):** Audits required and optional packages, installs missing dependencies via `yay`/`paru`/`pacman`, deploys Stow modules, and clones/links [**`nyverune/nyvim`**](https://github.com/nyverune/nyvim) into `~/.config/nvim`.
+- **Dynamic Theming Engine (`nyverune-theme`):** Synchronizes Nyverune / Pywal palettes live across Kitty, Nyvim, Rofi, Mako, Quickshell, Zen Browser, and Spicetify.
+- **Native Wayland Status Bar & Widgets:** Built with QML via Quickshell (volume/brightness/mic OSD, interactive PowerMenu, system monitors, audio visualizer, and calendar).
+- **Keyboard-Driven Workflow:** Ergonomic bindings for window tiling, workspace navigation, clipboard history, Wi-Fi/Bluetooth menus, and screenshots.
+
+---
+
+## System Components
 
 | Component | Software / Tool | Role / Purpose |
 | :--- | :--- | :--- |
@@ -48,21 +46,21 @@
 | **Terminal** | [Kitty](https://sw.kovidgoyal.net/kitty/) | GPU-accelerated terminal emulator |
 | **Shell** | [Zsh](https://www.zsh.org/) + Oh-My-Zsh | Interactive shell with the official `nyverune` prompt theme |
 | **Bar & Widgets** | [Quickshell](https://quickshell.outfoxxed.me/) | Native QML status bar, system monitors, OSD, and PowerMenu |
-| **Launcher / Menus**| [Rofi (Wayland)](https://github.com/lbonn/rofi) | App launcher, clipboard history, Wi-Fi, and Bluetooth dialogs |
+| **Launcher / Menus** | [Rofi (Wayland)](https://github.com/lbonn/rofi) | App launcher, clipboard history, Wi-Fi, and Bluetooth dialogs |
 | **Notifications** | [Mako](https://github.com/emersion/mako) | Lightweight, customizable Wayland notification daemon |
-| **Editor** | [**Nyvim**](https://github.com/nyverune/nyvim) ([Neovim](https://neovim.io/)) | Standalone AI-native Neovim distribution with `agy`, `nyscope`, `nysh`, LazyGit, LSP & Treesitter |
+| **Editor** | [**Nyvim**](https://github.com/nyverune/nyvim) ([Neovim](https://neovim.io/)) | Standalone AI-native Neovim distribution (`agy`, `nyscope`, `nysh`, LazyGit, LSP & Treesitter) |
 | **Wallpapers** | [Hyprpaper](https://github.com/hyprwm/hyprpaper) | Fast wallpaper daemon with persistent state restoration |
 | **Screen Lock** | [Hyprlock](https://github.com/hyprwm/hyprlock) | Secure, hardware-accelerated Wayland screen locker |
 | **Clipboard** | `cliphist` + `wl-clipboard` | Persistent clipboard history with interactive Rofi picker |
 | **Audio Server** | PipeWire + WirePlumber (`wpctl`) | Audio routing, volume management, and visual OSD |
-| **Audio Visualizer**| [Cava](https://github.com/karlstav/cava) | Terminal-based audio visualizer |
+| **Audio Visualizer** | [Cava](https://github.com/karlstav/cava) | Terminal-based audio visualizer |
 | **System Info** | [Fastfetch](https://github.com/fastfetch-cli/fastfetch) | Modern system fetch tool with custom ASCII branding |
 | **Browser** | [Zen Browser](https://zen-browser.app/) | Privacy-focused modern browser with custom `userChrome.css` |
 | **Music** | Spotify + [Spicetify](https://spicetify.app/) | Spotify desktop client styled with the Nyverune theme |
 
 ---
 
-## 📂 Repository Structure
+## Repository Structure
 
 This repository follows the standard **GNU Stow** directory layout, where each top-level directory mirrors the target path relative to `$HOME`:
 
@@ -91,92 +89,56 @@ dotfiles/
 └── install.sh                    # Symlink alias to setup.sh
 ```
 
-> **Neovim (`nyvim`)**: The Neovim configuration is maintained in its own standalone repository — [**nyverune/nyvim**](https://github.com/nyverune/nyvim) — and is automatically cloned/linked to `~/.config/nvim` by `setup.sh`.
+> **Neovim (`nyvim`)**: The Neovim distribution is maintained in its own standalone repository — [**`nyverune/nyvim`**](https://github.com/nyverune/nyvim) — and is automatically cloned or linked into `~/.config/nvim` by `setup.sh`.
 
 ---
 
-## 🚀 Installation & Automated Setup
+## Installation & Automated Setup
 
-The repository provides an interactive Bash setup script ([setup.sh](file:///home/nyverune/nyverune/dotfiles/setup.sh) / [install.sh](file:///home/nyverune/nyverune/dotfiles/install.sh)) that:
+The interactive Bash installer ([`setup.sh`](setup.sh) / [`install.sh`](install.sh)):
+
 1. Verifies that **GNU Stow** is installed (or prompts to install it).
-2. Reads [packages-required.txt](file:///home/nyverune/nyverune/dotfiles/packages-required.txt), checks which core tools are missing, and installs them using your package manager (`yay`, `paru`, or `pacman`).
-3. Reads [packages-optional.txt](file:///home/nyverune/nyverune/dotfiles/packages-optional.txt) and suggests installing optional packages (allowing batch install, selective install, or skipping).
-4. Deploys symlinks using `stow` for all modules, automatically backing up any conflicting files.
-5. Clones or links [**nyverune/nyvim**](https://github.com/nyverune/nyvim) into `~/.config/nvim`.
+2. Reads [`packages-required.txt`](packages-required.txt), checks missing core tools, and installs them via `yay`, `paru`, or `pacman`.
+3. Reads [`packages-optional.txt`](packages-optional.txt) and offers batch, selective, or skipped installation.
+4. Deploys symlinks using `stow` for all modules, automatically backing up conflicting files.
+5. Clones or links [**`nyverune/nyvim`**](https://github.com/nyverune/nyvim) into `~/.config/nvim`.
 6. Links custom scripts in `bin/` to `~/.local/bin/` and sets executable permissions.
 
-### 1. Clone the repository
+### Quick Start
 
 ```bash
 git clone https://github.com/nyverune/dotfiles.git ~/nyverune/dotfiles
 cd ~/nyverune/dotfiles
-```
-
-### 2. Run the installer
-
-```bash
 ./setup.sh
-# or simply:
-./install.sh
 ```
 
 ### CLI Flags & Options
 
-You can customize the installer execution with flags:
-
 ```bash
-# Check package status only without modifying your system
-./setup.sh --check
-
-# Skip package checking and only deploy GNU Stow symlinks
-./setup.sh --stow-only
-
-# Check and install packages only without running GNU Stow
-./setup.sh --no-stow
-
-# Automatically accept all interactive prompts
-./setup.sh --yes
-
-# View available flags and help
-./setup.sh --help
+./setup.sh --check       # Check package status only (read-only)
+./setup.sh --stow-only   # Refresh GNU Stow symlinks & Nyvim link only
+./setup.sh --no-stow     # Verify & install packages without running Stow
+./setup.sh --yes         # Accept all interactive prompts automatically
+./setup.sh --help        # Show all available flags
 ```
 
 ---
 
-## 📦 Package Lists
+## Package Lists
 
-Package lists use a readable, user-editable format:
-```text
-package_name[:binary_command] [# Optional description]
-```
+Package lists follow a readable format (`package_name[:binary_command] [# Optional description]`):
 
-### [packages-required.txt](file:///home/nyverune/nyverune/dotfiles/packages-required.txt) (Core)
-Essential tools required for the desktop, terminal, and scripts to function properly:
-- `stow`, `git`
-- `hyprland`, `hyprpaper`, `hyprlock`, `hyprshot`
-- `kitty`, `zsh`, `fzf`, `fastfetch`
-- `neovim`, `rofi-wayland`
-- `mako`, `cava`, `wireplumber`, `playerctl`
-- `wl-clipboard`, `cliphist`, `python-pywal`
-- `brightnessctl`, `networkmanager`, `bluez-utils`, `dolphin`
-- `polkit-kde-agent`, `gnome-keyring`, `ttf-jetbrains-mono-nerd`
-
-### [packages-optional.txt](file:///home/nyverune/nyverune/dotfiles/packages-optional.txt) (Extras)
-Recommended software to enrich your overall experience:
-- `yay` (AUR helper)
-- `spotify` & `spicetify-cli` (Music streaming & custom client theme)
-- `gopass` (Modern, secure console password manager)
-- `quickshell` (Reactive QML desktop widgets and bar)
-- `zen-browser-bin` (Zen Browser with custom chrome styling)
-- `eza`, `bat`, `btop`, `tty-clock` (Modern CLI productivity tools)
+- **[`packages-required.txt`](packages-required.txt) (Core):** `stow`, `git`, `hyprland`, `hyprpaper`, `hyprlock`, `hyprshot`, `kitty`, `zsh`, `fzf`, `fastfetch`, `neovim`, `rofi-wayland`, `mako`, `cava`, `wireplumber`, `playerctl`, `wl-clipboard`, `cliphist`, `python-pywal`, `brightnessctl`, `networkmanager`, `bluez-utils`, `dolphin`, `polkit-kde-agent`, `gnome-keyring`, `ttf-jetbrains-mono-nerd`.
+- **[`packages-optional.txt`](packages-optional.txt) (Extras):** `yay`, `spotify`, `spicetify-cli`, `gopass`, `quickshell`, `zen-browser-bin`, `eza`, `bat`, `btop`, `tty-clock`.
 
 ---
 
-## ⌨️ Keybindings
+## Keybindings
 
-The main modifier key is <kbd>SUPER</kbd> (Windows key):
+The main modifier key is <kbd>SUPER</kbd>:
 
 ### Applications & Menus
+
 | Shortcut | Action |
 | :--- | :--- |
 | <kbd>SUPER</kbd> + <kbd>Return</kbd> | Open Kitty terminal |
@@ -190,68 +152,62 @@ The main modifier key is <kbd>SUPER</kbd> (Windows key):
 | <kbd>SUPER</kbd> + <kbd>B</kbd> | Bluetooth device manager (Rofi + bluetoothctl) |
 
 ### Window Management & Workspaces
+
 | Shortcut | Action |
 | :--- | :--- |
 | <kbd>SUPER</kbd> + <kbd>K</kbd> | Close active window |
 | <kbd>SUPER</kbd> + <kbd>T</kbd> | Toggle floating window |
 | <kbd>SUPER</kbd> + <kbd>F</kbd> | Toggle fullscreen |
 | <kbd>SUPER</kbd> + <kbd>←</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>→</kbd> | Move focus between windows |
-| <kbd>SUPER</kbd> + <kbd>1</kbd> - <kbd>9</kbd>, <kbd>0</kbd> | Switch to workspace 1-10 |
-| <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> - <kbd>9</kbd>, <kbd>0</kbd> | Move window to workspace 1-10 |
+| <kbd>SUPER</kbd> + <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> | Switch to workspace 1–10 |
+| <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> | Move window to workspace 1–10 |
 | <kbd>SUPER</kbd> + <kbd>S</kbd> | Toggle special scratchpad workspace |
-| <kbd>SUPER</kbd> + <kbd>Left Click</kbd> | Drag / move window |
-| <kbd>SUPER</kbd> + <kbd>Right Click</kbd> | Resize window |
+| <kbd>SUPER</kbd> + <kbd>Left Click</kbd> / <kbd>Right Click</kbd> | Drag / resize window |
 
 ### Screenshots & Multimedia
+
 | Shortcut | Action |
 | :--- | :--- |
-| <kbd>Print</kbd> | Capture full screen output |
-| <kbd>SUPER</kbd> + <kbd>Print</kbd> | Capture active window |
-| <kbd>Shift</kbd> + <kbd>Print</kbd> | Capture selected region |
-| <kbd>XF86AudioRaiseVolume</kbd> / <kbd>LowerVolume</kbd> | Adjust volume up / down (with OSD) |
-| <kbd>XF86AudioMute</kbd> / <kbd>MicMute</kbd> | Toggle volume mute / mic mute |
-| <kbd>XF86MonBrightnessUp</kbd> / <kbd>Down</kbd> | Adjust screen brightness up / down |
+| <kbd>Print</kbd> / <kbd>SUPER</kbd> + <kbd>Print</kbd> / <kbd>Shift</kbd> + <kbd>Print</kbd> | Capture full screen / active window / selected region |
+| <kbd>XF86AudioRaiseVolume</kbd> / <kbd>LowerVolume</kbd> / <kbd>Mute</kbd> / <kbd>MicMute</kbd> | Audio & microphone controls with Quickshell OSD |
+| <kbd>XF86MonBrightnessUp</kbd> / <kbd>Down</kbd> | Screen brightness controls |
 | Media Keys | Control Spotify playback (`play-pause`, `next`, `previous`) |
 
 ---
 
-## 🎨 Nyverune Theme Engine
+## Nyverune Theme Engine
 
-The custom `nyverune-theme` script generates dynamic color palettes powered by Pywal:
+`nyverune-theme` generates dynamic color palettes powered by Pywal and reloads colors live across Hyprpaper, Kitty, Nyvim, Quickshell, Rofi, Mako, Spicetify, and Zen Browser without restarting sessions:
 
 ```bash
-# Generate theme from any wallpaper image
-nyverune-theme --image /path/to/wallpaper.jpg
-
-# Toggle between dark and light modes
-nyverune-theme --toggle
-
-# Force specific mode
-nyverune-theme --mode dark
-nyverune-theme --mode light
+nyverune-theme --image /path/to/wallpaper.jpg   # Generate theme from image
+nyverune-theme --toggle                         # Toggle dark / light mode
+nyverune-theme --mode dark                      # Force dark mode
+nyverune-theme --mode light                     # Force light mode
 ```
 
-When triggered, it reloads colors live across:
-- Hyprpaper wallpaper.
-- Kitty terminal and Neovim without restarting sessions.
-- Quickshell status bar and Rofi launcher menus.
-- Mako notifications daemon.
-- Spicetify Spotify client and Zen Browser chrome.
+---
+
+## Custom Utilities & Scripts
+
+Located in `bin/` and symlinked into `~/.local/bin/`:
+
+| Script | Responsibility |
+| :--- | :--- |
+| **`hyprpaper-start`** | Restores the last active wallpaper on login |
+| **`nyverune-theme`** | Core brand theming engine with live Pywal reload |
+| **`osd`** | Unified controller for volume, mic, and brightness OSD |
+| **`powermenu`** | IPC trigger for the Quickshell shutdown/restart/sleep menu |
 
 ---
 
-## ⚙️ Custom Utilities & Scripts
+## Nyverune Ecosystem
 
-Located in `bin/` and symlinked to `~/.local/bin/`:
-- **`hyprpaper-start`**: Automatically loads and restores the last active wallpaper on startup.
-- **`osd`**: Unified controller for volume, mic, and brightness with smooth on-screen display.
-- **`powermenu`**: IPC caller for the Quickshell shutdown, restart, and sleep menu.
-- **`nyverune-theme`**: Core brand theming engine with Pywal integration.
-
----
-
-<div align="center">
-
-Crafted with 💜 by **Nyverune**
-
-</div>
+| Repository | Role |
+| :--- | :--- |
+| [**`nyverune/brand`**](https://github.com/nyverune/brand) | Official visual identity, 14 TrueColor/ANSI tokens & UI guidelines |
+| [**`nyverune/nyvim`**](https://github.com/nyverune/nyvim) | AI-native Neovim distribution integrating `agy`, `nyscope`, `nysh`, and LazyGit |
+| [**`nyverune/nyrui`**](https://github.com/nyverune/nyrui) | Declarative Rust TUI & dual-interface CLI framework |
+| [**`nyverune/nysh`**](https://github.com/nyverune/nysh) | SSH identity & Git repository manager built with Nyrui |
+| [**`nyverune/nyscope`**](https://github.com/nyverune/nyscope) | Lightweight source code size & hotspot analyzer built with Nyrui |
+| [**`nyverune/nyverune-corne`**](https://github.com/nyverune/nyverune-corne) | Custom 42-key Corne (crkbd) QMK firmware, combos, OLED & SVG diagrams |

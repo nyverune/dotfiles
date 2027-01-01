@@ -50,7 +50,7 @@
 | **Bar & Widgets** | [Quickshell](https://quickshell.outfoxxed.me/) | Native QML status bar, system monitors, OSD, and PowerMenu |
 | **Launcher / Menus**| [Rofi (Wayland)](https://github.com/lbonn/rofi) | App launcher, clipboard history, Wi-Fi, and Bluetooth dialogs |
 | **Notifications** | [Mako](https://github.com/emersion/mako) | Lightweight, customizable Wayland notification daemon |
-| **Editor** | [Neovim](https://neovim.io/) | Text editor configured with Lazy.nvim, LSP, and Treesitter |
+| **Editor** | [**Nyvim**](https://github.com/nyverune/nyvim) ([Neovim](https://neovim.io/)) | Standalone AI-native Neovim distribution with `agy`, `nyscope`, `nysh`, LazyGit, LSP & Treesitter |
 | **Wallpapers** | [Hyprpaper](https://github.com/hyprwm/hyprpaper) | Fast wallpaper daemon with persistent state restoration |
 | **Screen Lock** | [Hyprlock](https://github.com/hyprwm/hyprlock) | Secure, hardware-accelerated Wayland screen locker |
 | **Clipboard** | `cliphist` + `wl-clipboard` | Persistent clipboard history with interactive Rofi picker |
@@ -78,7 +78,6 @@ dotfiles/
 ├── hypr/                         # Hyprland, hyprlock, and hyprpaper configs
 ├── kitty/                        # Kitty terminal emulator config (~/.config/kitty)
 ├── mako/                         # Mako notification daemon config (~/.config/mako)
-├── nvim/                         # Neovim IDE configuration (~/.config/nvim)
 ├── quickshell/                   # QML status bar, widgets & OSD (~/.config/quickshell)
 ├── rofi/                         # Rofi launcher themes and menus (~/.config/rofi)
 ├── spicetify/                    # Nyverune theme for Spicetify
@@ -92,6 +91,8 @@ dotfiles/
 └── install.sh                    # Symlink alias to setup.sh
 ```
 
+> **Neovim (`nyvim`)**: The Neovim configuration is maintained in its own standalone repository — [**nyverune/nyvim**](https://github.com/nyverune/nyvim) — and is automatically cloned/linked to `~/.config/nvim` by `setup.sh`.
+
 ---
 
 ## 🚀 Installation & Automated Setup
@@ -101,7 +102,8 @@ The repository provides an interactive Bash setup script ([setup.sh](file:///hom
 2. Reads [packages-required.txt](file:///home/nyverune/nyverune/dotfiles/packages-required.txt), checks which core tools are missing, and installs them using your package manager (`yay`, `paru`, or `pacman`).
 3. Reads [packages-optional.txt](file:///home/nyverune/nyverune/dotfiles/packages-optional.txt) and suggests installing optional packages (allowing batch install, selective install, or skipping).
 4. Deploys symlinks using `stow` for all modules, automatically backing up any conflicting files.
-5. Links custom scripts in `bin/` to `~/.local/bin/` and sets executable permissions.
+5. Clones or links [**nyverune/nyvim**](https://github.com/nyverune/nyvim) into `~/.config/nvim`.
+6. Links custom scripts in `bin/` to `~/.local/bin/` and sets executable permissions.
 
 ### 1. Clone the repository
 
